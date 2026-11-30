@@ -112,6 +112,19 @@ export function validateStatement(session, statement) {
       message: 'Mengen dürfen nicht negativ sein.',
     });
   }
+  if (
+    commodities.some(
+      (c) =>
+        COMMODITIES[c.key]?.units === 'Stk.' &&
+        Object.values(c.quantity).some((v) => !Number.isInteger(v || 0)),
+    )
+  ) {
+    throw createError({
+      status: 400,
+      statusMessage: 'Bad Request',
+      message: 'Stückzahlen müssen ganze Zahlen sein.',
+    });
+  }
   for (const commodity of commodities) {
     // The postal address is only submitted when there is no geolocation, see getCommoditiesXML()
     const hasGeometry =
@@ -171,8 +184,12 @@ export async function queueCattle({
     verificationNumber: verificationNumber ?? null,
     date: date ? new Date(date) : null,
   };
-  await useDb()
-    .insert(amaCattle)
-    .values({ sdId, ...values })
-    .onConflictDoUpdate({ target: amaCattle.sdId, set: values });
+  try {
+    await useDb()
+      .insert(amaCattle)
+      .values({ sdId, ...values })
+      .onConflictDoUpdate({ target: amaCattle.sdId, set: values });
+  } catch (error) {
+    console.error('Failed to queue cattle for AMA', sdId, lfbis, count, error);
+  }
 }

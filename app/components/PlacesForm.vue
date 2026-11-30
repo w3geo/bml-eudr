@@ -51,7 +51,9 @@ async function validate() {
     ? 'Mengen dürfen nicht negativ sein.'
     : !values.some((v) => v > 0)
       ? 'Zumindest für ein(en) Rohstoff/Erzeugnis muss eine Menge angegeben werden.'
-      : '';
+      : commodityData.units === 'Stk.' && values.some((v) => !Number.isInteger(v || 0))
+        ? 'Stückzahlen müssen ganze Zahlen sein.'
+        : '';
   const { valid } = await form.value.validate();
   return valid && !quantityError.value;
 }
@@ -113,6 +115,7 @@ watch(yieldPerHectare, (value) => {
               :error="!!quantityError"
               type="number"
               min="0"
+              :step="commodityData.units === 'Stk.' ? 1 : undefined"
               :label="HS_HEADING[hs]"
               :suffix="COMMODITIES[commodity]?.displayUnits ?? COMMODITIES[commodity]?.units"
             ></v-text-field>

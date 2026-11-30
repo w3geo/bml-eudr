@@ -10,14 +10,11 @@ export default defineEventHandler(async (event) => {
   const { commodities, geolocationVisible } = statement;
 
   const { sdId, error } = await submitSD(commodities, geolocationVisible, user);
-  if (error) {
-    throw createError({ status: 500, statusMessage: 'Internal Server Error', message: error });
-  }
   if (!sdId) {
     throw createError({
       status: 500,
       statusMessage: 'Internal Server Error',
-      message: UNEXPECTED_MESSAGE,
+      message: error || UNEXPECTED_MESSAGE,
     });
   }
 

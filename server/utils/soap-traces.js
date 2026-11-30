@@ -97,6 +97,8 @@ const UPDATE_UNCERTAIN_MESSAGE =
   'Das EU-Informationssystem TRACES hat nicht rechtzeitig geantwortet. Möglicherweise wurden die Änderungen trotzdem übernommen. Bitte prüfen Sie unter "Mein Konto" — "Meine Identifikationsnummern" die Version der Erklärung, bevor Sie es erneut versuchen.';
 const WITHDRAW_UNCERTAIN_MESSAGE =
   'Das EU-Informationssystem TRACES hat nicht rechtzeitig geantwortet. Möglicherweise wurde die Erklärung trotzdem zurückgezogen. Bitte prüfen Sie unter "Mein Konto" — "Meine Identifikationsnummern", ob sie dort noch aufscheint, bevor Sie es erneut versuchen.';
+const SUBMIT_UNEXPECTED_MESSAGE =
+  'Das EU-Informationssystem TRACES hat eine unerwartete Antwort geliefert. Möglicherweise wurde die Erklärung trotzdem erstellt. Bitte prüfen Sie unter "Mein Konto" — "Meine Identifikationsnummern", ob sie dort aufscheint, bevor Sie es erneut versuchen.';
 export const UNEXPECTED_MESSAGE =
   'Das EU-Informationssystem TRACES hat eine unerwartete Antwort geliefert. Bitte versuchen Sie es später erneut.';
 
@@ -537,18 +539,20 @@ export async function submitSD(commodities, geolocationVisible, user) {
         </sd:SubmitSdRequest>`),
     { submit: true },
   );
-  const error = xml ? getFaultMessage(xml) : '';
   if (status >= 400 || !xml) {
     logSubmitError('submit', text, commodities, geolocationVisible, user);
     return {
       sdId: undefined,
-      error: error || UNEXPECTED_MESSAGE,
+      error: (xml && getFaultMessage(xml)) || UNEXPECTED_MESSAGE,
     };
   }
 
   const sdId = xml.getElementsByTagNameNS(sdNS, 'sdIdentifier').item(0)?.textContent || undefined;
-
-  return { sdId, error };
+  if (!sdId) {
+    console.error('TRACES submit response without sdIdentifier:', text);
+    return { sdId: undefined, error: SUBMIT_UNEXPECTED_MESSAGE };
+  }
+  return { sdId, error: undefined };
 }
 
 /**
