@@ -3,10 +3,11 @@ name: Build and Test
 on:
   pull_request:
     branches:
-      - main
+      - dev
   push:
     branches:
       - main
+      - dev
 
 jobs:
   build-and-test:
