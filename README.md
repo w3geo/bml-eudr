@@ -56,6 +56,15 @@ Users can delete their account on the "Mein Konto" page. When that is not possib
 
        DELETE FROM users WHERE id = '<id>';
 
+## OAuth login diagnostics
+
+For ID Austria and USP, `invalid_state` and `invalid_grant` logs identify the `source` as local
+validation, the provider callback, or the provider's token endpoint. Local state failures include a
+`reason`: `missing_cookie`, `missing_cookie_state`, `missing_cookie_verifier`,
+`missing_callback_state`, `invalid_callback_state`, or `state_mismatch`. The first failing check is
+reported; the log does not include state or verifier values. A missing cookie alone cannot tell
+whether it expired, was already consumed, or was not sent by the browser.
+
 ## Search engines
 
 Search engines are kept out unless the site is explicitly made indexable, which only production does. robots.txt, `X-Robots-Tag` headers, robots meta tags and the sitemap are handled by [`@nuxtjs/robots`](https://nuxtseo.com/docs/robots) and [`@nuxtjs/sitemap`](https://nuxtseo.com/docs/sitemap), configured in `nuxt.config.js`. Both read these environment variables:

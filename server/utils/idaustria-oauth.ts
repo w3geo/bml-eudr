@@ -89,7 +89,7 @@ export function defineOAuthIdAustriaEventHandler({
       const error = createError({
         statusCode: 401,
         message: `IdAustria login failed: ${query.error || 'Unknown error'}`,
-        data: query,
+        data: { ...query, oauthErrorSource: 'provider_callback' },
       });
       if (!onError) throw error;
       return onError(event, error as H3Error);
@@ -120,12 +120,16 @@ export function defineOAuthIdAustriaEventHandler({
       );
     }
 
-    const codeVerifier = verifyOAuthCallback(event, 'idaustria', query.state);
+    const { codeVerifier, reason } = verifyOAuthCallback(event, 'idaustria', query.state);
     if (!codeVerifier) {
       const error = createError({
         statusCode: 401,
         message: 'Anmeldung fehlgeschlagen, bitte versuchen Sie es noch einmal.',
-        data: { error: 'invalid_state' },
+        data: {
+          error: 'invalid_state',
+          oauthErrorSource: 'local',
+          oauthStateFailureReason: reason,
+        },
       });
       if (!onError) throw error;
       return onError(event, error as H3Error);

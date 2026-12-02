@@ -120,21 +120,25 @@ export function startOAuthLogin(event, provider) {
 }
 
 /**
- * Returns the PKCE code verifier for an OAuth callback, if its `state` matches the one from
- * `startOAuthLogin`.
+ * Returns the PKCE code verifier for a valid callback, or a non-secret failure reason.
  * @param {import('h3').H3Event} event
  * @param {string} provider
  * @param {unknown} state
- * @returns {string|undefined}
+ * @returns {{ codeVerifier: string, reason?: never } | { codeVerifier?: never, reason: string }}
  */
 export function verifyOAuthCallback(event, provider, state) {
   const cookie = getCookie(event, `${provider}-oauth`);
   deleteCookie(event, `${provider}-oauth`);
-  const [expectedState, verifier] = cookie?.split('.') ?? [];
-  if (!expectedState || !verifier || state !== expectedState) {
-    return undefined;
+  if (!cookie) {
+    return { reason: 'missing_cookie' };
   }
-  return verifier;
+  const [expectedState, verifier] = cookie.split('.');
+  if (!expectedState) return { reason: 'missing_cookie_state' };
+  if (!verifier) return { reason: 'missing_cookie_verifier' };
+  if (state === undefined || state === '') return { reason: 'missing_callback_state' };
+  if (typeof state !== 'string') return { reason: 'invalid_callback_state' };
+  if (state !== expectedState) return { reason: 'state_mismatch' };
+  return { codeVerifier: verifier };
 }
 
 /**
@@ -214,7 +218,7 @@ export function handleAccessTokenErrorResponse(event, oauthProvider, oauthError,
   const error = createError({
     statusCode: 401,
     message,
-    data: oauthError,
+    data: { ...oauthError, oauthErrorSource: 'provider_token' },
   });
 
   if (!onError) throw error;
@@ -222,10 +226,8 @@ export function handleAccessTokenErrorResponse(event, oauthProvider, oauthError,
 }
 
 /**
- * Handles an OAuth login callback whose code the provider rejected as `invalid_grant`, because it
- * was already used (e.g. the callback URL was loaded again) or expired, or whose state did not
- * match (`invalid_state`). Already logged in users just go to their account, others get the
- * message to try again.
+ * Handles OAuth `invalid_grant` and `invalid_state` errors. Already logged in users just go to
+ * their account, others get the message to try again.
  * @param {import('h3').H3Event} event
  * @param {string} provider
  * @param {import('h3').H3Error} error
@@ -237,7 +239,12 @@ export async function handleInvalidGrant(event, provider, error) {
     return false;
   }
   const loggedIn = Boolean((await getUserSession(event)).user);
-  console.warn(`${provider} login code rejected as ${code}`, {
+  console.warn(`${provider} OAuth login failed: ${code}`, {
+    source: /** @type {any} */ (error.data).oauthErrorSource,
+    reason:
+      /** @type {any} */ (error.data).oauthErrorSource === 'local'
+        ? /** @type {any} */ (error.data).oauthStateFailureReason
+        : undefined,
     loggedIn,
     description: /** @type {any} */ (error.data).error_description,
     userAgent: getRequestHeader(event, 'user-agent'),
