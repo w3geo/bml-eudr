@@ -8,6 +8,7 @@ const amaCattle = pgTable('ama_cattle', {
   referenceNumber: varchar({ length: 255 }),
   verificationNumber: varchar({ length: 255 }),
   date: timestamp({ withTimezone: true }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
 /** @typedef {import('drizzle-orm').InferSelectModel<amaCattle>} AMACattle */

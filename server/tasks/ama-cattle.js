@@ -1,4 +1,4 @@
-import { inArray } from 'drizzle-orm';
+import { asc, inArray } from 'drizzle-orm';
 import amaCattle from '../db/schema/ama_cattle';
 import { request } from 'https';
 
@@ -25,7 +25,7 @@ export default defineTask({
         'cookie': 'XSRF-TOKEN=cmon-ama-you-really-should-not-require-this',
       },
     };
-    const queue = await useDb().select().from(amaCattle);
+    const queue = await useDb().select().from(amaCattle).orderBy(asc(amaCattle.createdAt));
     /** @type {Map<string, Pick<import('~~/server/utils/soap-traces').StatementInfo, 'referenceNumber' | 'verificationNumber' | 'date'>>} */
     const sdInfos = new Map();
     for (const entry of queue) {
