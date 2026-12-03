@@ -61,9 +61,13 @@ Users can delete their account on the "Mein Konto" page. When that is not possib
 For ID Austria and USP, `invalid_state` and `invalid_grant` logs identify the `source` as local
 validation, the provider callback, or the provider's token endpoint. Local state failures include a
 `reason`: `missing_cookie`, `missing_cookie_state`, `missing_cookie_verifier`,
-`missing_callback_state`, `invalid_callback_state`, or `state_mismatch`. The first failing check is
-reported; the log does not include state or verifier values. A missing cookie alone cannot tell
-whether it expired, was already consumed, or was not sent by the browser.
+`missing_callback_state`, `invalid_callback_state`, or `state_mismatch`. Each login attempt has its
+own 10-minute cookie; a successful validation consumes only that cookie, while an invalid callback
+does not delete another attempt's cookie. The first failing check is reported; the log does not
+include state or verifier values. `missing_cookie` means no provider login cookie was sent;
+`state_mismatch` means provider login cookies were present but none matched the callback. Neither
+identifies why an expected cookie is missing (for example, expiry, consumption, or a different
+browser context).
 
 ## Search engines
 

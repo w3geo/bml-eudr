@@ -1,10 +1,10 @@
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import {
   deleteCookie,
-  getCookie,
   getRequestHeader,
   getRequestIP,
   getRequestURL,
+  parseCookies,
   setCookie,
 } from 'h3';
 import { FetchError } from 'ofetch';
@@ -106,7 +106,7 @@ export function getOAuthRedirectURL(event) {
 export function startOAuthLogin(event, provider) {
   const state = randomBytes(32).toString('base64url');
   const verifier = randomBytes(32).toString('base64url');
-  setCookie(event, `${provider}-oauth`, `${state}.${verifier}`, {
+  setCookie(event, oauthCookieName(provider, state), `${state}.${verifier}`, {
     httpOnly: true,
     secure: !import.meta.dev,
     sameSite: 'lax',
@@ -120,6 +120,15 @@ export function startOAuthLogin(event, provider) {
 }
 
 /**
+ * @param {string} provider
+ * @param {string} state
+ */
+function oauthCookieName(provider, state) {
+  const hash = createHash('sha256').update(state).digest('base64url');
+  return `${provider}-oauth-${hash}`;
+}
+
+/**
  * Returns the PKCE code verifier for a valid callback, or a non-secret failure reason.
  * @param {import('h3').H3Event} event
  * @param {string} provider
@@ -127,17 +136,28 @@ export function startOAuthLogin(event, provider) {
  * @returns {{ codeVerifier: string, reason?: never } | { codeVerifier?: never, reason: string }}
  */
 export function verifyOAuthCallback(event, provider, state) {
-  const cookie = getCookie(event, `${provider}-oauth`);
-  deleteCookie(event, `${provider}-oauth`);
-  if (!cookie) {
+  const cookies = parseCookies(event);
+  const legacyName = `${provider}-oauth`;
+  const cookieName = typeof state === 'string' ? oauthCookieName(provider, state) : '';
+  const hasLegacyCookie = legacyName in cookies;
+  const hasMatchingCookie = cookieName in cookies;
+  const hasOAuthCookie =
+    hasLegacyCookie || Object.keys(cookies).some((name) => name.startsWith(`${legacyName}-`));
+  if (!hasOAuthCookie) {
     return { reason: 'missing_cookie' };
   }
+  if (state === undefined || state === '') return { reason: 'missing_callback_state' };
+  if (typeof state !== 'string') return { reason: 'invalid_callback_state' };
+  if (!hasMatchingCookie && !hasLegacyCookie) return { reason: 'state_mismatch' };
+  // Keep the old cookie format readable for logins started before deployment.
+  const selectedName = hasMatchingCookie ? cookieName : legacyName;
+  const cookie = cookies[selectedName];
+  if (cookie === undefined) return { reason: 'missing_cookie' };
   const [expectedState, verifier] = cookie.split('.');
   if (!expectedState) return { reason: 'missing_cookie_state' };
   if (!verifier) return { reason: 'missing_cookie_verifier' };
-  if (state === undefined || state === '') return { reason: 'missing_callback_state' };
-  if (typeof state !== 'string') return { reason: 'invalid_callback_state' };
   if (state !== expectedState) return { reason: 'state_mismatch' };
+  deleteCookie(event, selectedName);
   return { codeVerifier: verifier };
 }
 
