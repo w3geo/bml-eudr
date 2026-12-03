@@ -229,8 +229,9 @@ async function completeUserData() {
   if (!(await userDataComplete.value?.validate())) {
     return;
   }
-  await userDataComplete.value?.save();
-  await refetchUserData();
+  if (await userDataComplete.value?.save()) {
+    await refetchUserData();
+  }
 }
 
 async function submit() {
