@@ -221,8 +221,8 @@ function isValidGs1Checksum(digits) {
 
 /**
  * Plausibility check of an identifier entered by the user. Austrian GLN, Austrian TIN
- * (Steuernummer) and Austrian UID are checked for format and check digit. LFBIS numbers (ONI) are only provided by
- * the login and not checked.
+ * (Steuernummer) and Austrian UID are checked for format and check digit. User-entered LFBIS
+ * numbers (ONI) are checked against the link tables on the server when saving.
  * @param {string|null|undefined} type
  * @param {string|null|undefined} value
  * @returns {true|string} `true` or an error message

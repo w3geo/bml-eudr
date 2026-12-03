@@ -72,7 +72,7 @@ const loginVideos = [
   {
     name: 'einstieg-id-austria',
     title: 'Anmelden mit ID Austria',
-    text: 'Anmelden mit ID Austria und die Angaben zum Betrieb ergänzen: GLN, Steuernummer oder UID.',
+    text: 'Anmelden mit ID Austria und die Angaben zum Betrieb ergänzen: GLN, Steuernummer, UID oder LFBIS.',
     duration: 87,
   },
   {

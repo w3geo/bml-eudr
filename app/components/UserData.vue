@@ -1,5 +1,6 @@
 <script setup>
 import { mdiInformationOutline } from '@mdi/js';
+import { FetchError } from 'ofetch';
 
 const props = defineProps({
   editable: Boolean,
@@ -10,10 +11,14 @@ const form = ref();
 /** @type {Ref<import('~/utils/utils').EditableUserData|undefined>} */
 const editableUserData = ref();
 const canSave = ref(false);
+const saving = ref(false);
+const lfbisError = ref('');
+const saveError = ref('');
 /** Whether the saved user data is complete and valid */
 const valid = ref(false);
 
 async function validate() {
+  lfbisError.value = '';
   const { valid } = await form.value.validate();
   return valid;
 }
@@ -22,17 +27,48 @@ function resetValidation() {
 }
 
 async function save() {
-  if (!canSave.value) {
-    return;
+  if (!canSave.value || saving.value) {
+    return false;
   }
-  await $fetch('/api/users/me', {
-    method: 'PUT',
-    body: editableUserData.value,
-  });
-  if (userData.value) {
-    userData.value = { ...userData.value, ...structuredClone(toRaw(editableUserData.value)) };
+  saving.value = true;
+  lfbisError.value = '';
+  saveError.value = '';
+  const values = structuredClone(toRaw(editableUserData.value));
+  if (values?.identifierType === 'ONI') {
+    values.identifierValue = values.identifierValue?.trim();
   }
-  snackbar.value = true;
+  try {
+    await $fetch('/api/users/me', {
+      method: 'PUT',
+      body: values,
+    });
+    if (userData.value) {
+      userData.value = { ...userData.value, ...values };
+    }
+    snackbar.value = true;
+    return true;
+  } catch (error) {
+    if (error instanceof FetchError && error.data?.data?.code === 'LFBIS_NOT_FOUND') {
+      if (
+        editableUserData.value?.identifierType === values?.identifierType &&
+        editableUserData.value?.identifierValue?.trim() === values?.identifierValue
+      ) {
+        lfbisError.value = error.data.message || 'Betriebsnummer nicht gefunden';
+      } else {
+        saveError.value =
+          'Die Benutzerdaten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.';
+      }
+    } else if (error instanceof FetchError && error.statusCode === 429) {
+      saveError.value = error.data?.message || 'Zu viele Anfragen, bitte später erneut versuchen.';
+    } else {
+      console.error('Failed to save user data', error);
+      saveError.value =
+        'Die Benutzerdaten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.';
+    }
+    return false;
+  } finally {
+    saving.value = false;
+  }
 }
 
 defineExpose({
@@ -46,6 +82,12 @@ defineExpose({
 const { data: userData } = await useFetch('/api/users/me');
 // Work on a copy, so the shared `userData` keeps reflecting what is saved
 editableUserData.value = userData.value ? structuredClone(toRaw(userData.value)) : undefined;
+watch(
+  () => [editableUserData.value?.identifierType, editableUserData.value?.identifierValue],
+  () => {
+    lfbisError.value = '';
+  },
+);
 const loginProvidedFields = userData.value
   ? (LOGIN_PROVIDED_FIELDS[userData.value.loginProvider] ?? [])
   : [];
@@ -125,8 +167,11 @@ const idItems = computed(() => [
     title: 'UID',
     value: 'VAT',
   },
-  // Not selectable, only set as fixed value from the LFBIS number provided at SMS login
-  ...(editableUserData.value?.identifierType === 'ONI' ? [{ title: 'LFBIS', value: 'ONI' }] : []),
+  ...(userData.value?.loginProvider === 'OTP' ||
+  userData.value?.loginProvider === 'IDA' ||
+  editableUserData.value?.identifierType === 'ONI'
+    ? [{ title: 'LFBIS', value: 'ONI' }]
+    : []),
 ]);
 </script>
 <template>
@@ -182,6 +227,7 @@ const idItems = computed(() => [
           hide-details="auto"
           variant="outlined"
           label="Nummer"
+          :error-messages="lfbisError"
           :readonly="!props.editable || loginProvidedFields.includes('identifierValue')"
           :disabled="!props.editable || loginProvidedFields.includes('identifierValue')"
           :rules="[
@@ -247,6 +293,9 @@ const idItems = computed(() => [
         </v-alert>
       </v-col>
       <v-col v-if="props.editable && canSave" cols="12" class="text-body-1 mb-2">
+        <v-alert v-if="saveError" type="error" variant="tonal" class="mb-4">
+          {{ saveError }}
+        </v-alert>
         <v-alert v-if="loginProvidedFields.length > 0" :icon="mdiInformationOutline" class="mb-4">
           Nicht editierbare Felder wurden vom Anmeldedienst übernommen.
         </v-alert>

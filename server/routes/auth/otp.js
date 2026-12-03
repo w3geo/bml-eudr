@@ -1,8 +1,7 @@
 import { and, eq, gt, isNotNull, lt, or, sql } from 'drizzle-orm';
 import { generate } from 'otp-generator';
-import lfbisFarm from '~~/server/db/schema/lfbis_farm';
-import lfbisField from '~~/server/db/schema/lfbis_field';
 import users from '~~/server/db/schema/users';
+import { lfbisExists } from '~~/server/utils/lfbis';
 
 /**
  * Either `email` or `phone` identifies the user. With `phone`, both requesting and verifying a
@@ -59,25 +58,6 @@ function failLogin(message, codeInvalid) {
     message,
     data: codeInvalid ? { codeInvalid } : undefined,
   });
-}
-
-/**
- * @param {string} lfbis
- * @returns {Promise<boolean>}
- */
-async function lfbisExists(lfbis) {
-  const db = useDb();
-  for (const table of [lfbisFarm, lfbisField]) {
-    const [row] = await db
-      .select({ lfbis: table.lfbis })
-      .from(table)
-      .where(eq(table.lfbis, lfbis))
-      .limit(1);
-    if (row) {
-      return true;
-    }
-  }
-  return false;
 }
 
 export default defineEventHandler(async (event) => {

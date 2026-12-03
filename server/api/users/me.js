@@ -7,6 +7,10 @@ import {
   toPostalAddress,
 } from '~~/shared/utils/utils';
 import users from '~~/server/db/schema/users';
+import { lfbisExists } from '~~/server/utils/lfbis';
+
+const lfbisAccountRateLimit = createRateLimiter(30, 60 * 60 * 1000);
+const lfbisIpRateLimit = createRateLimiter(30, 60 * 60 * 1000);
 
 export default defineEventHandler(async (event) => {
   if (!['GET', 'PUT', 'DELETE'].includes(event.method)) {
@@ -71,6 +75,25 @@ export default defineEventHandler(async (event) => {
     );
     if (invalidFields.some((key) => userFields.includes(key))) {
       throw createError({ status: 400, statusMessage: 'Invalid user data' });
+    }
+    if (userFields.includes('identifierValue') && values.identifierType === 'ONI') {
+      values.identifierValue = values.identifierValue.trim();
+      const ip = getClientIp(event);
+      if (lfbisAccountRateLimit(userId) || (ip && lfbisIpRateLimit(ip))) {
+        throw createError({
+          status: 429,
+          statusMessage: 'Too Many Requests',
+          message: 'Zu viele Anfragen, bitte später erneut versuchen.',
+        });
+      }
+      if (!(await lfbisExists(values.identifierValue))) {
+        throw createError({
+          status: 400,
+          statusMessage: 'Bad Request',
+          message: 'Betriebsnummer nicht gefunden',
+          data: { code: 'LFBIS_NOT_FOUND' },
+        });
+      }
     }
     await setUserSession(event, {
       user: session.user,

@@ -104,6 +104,9 @@ Now import the `schlaege.csv` and `hofstellen.csv` files into the database, usin
 * `schlaege.csv` goes into the `lfbis_field` table
 * `hofstellen.csv` goes into the `lfbis_farm` table
 
+These tables are also used to check LFBIS numbers at SMS login and when saving a manually entered
+LFBIS identifier. A number missing from both tables is rejected; this does not verify ownership.
+
 Be sure to empty existing contents of the tables before importing new data!
 
 ## TRACES API v1 → v3 changes
