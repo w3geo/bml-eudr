@@ -91,6 +91,10 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    build: {
+      // Retain Vite's other baseline targets while supporting iOS 15.8 and its lack of import maps.
+      target: ['chrome111', 'edge111', 'firefox114', 'safari15.8', 'ios15.8'],
+    },
     optimizeDeps: {
       include: ['@mdi/js', '@vue/devtools-core', '@vue/devtools-kit'],
     },
