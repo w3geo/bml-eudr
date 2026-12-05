@@ -181,7 +181,7 @@ const logout = useLogout();
         </v-list>
       </template>
     </v-navigation-drawer>
-    <v-main id="main" tabindex="-1" scrollable>
+    <v-main id="main" tabindex="-1">
       <NuxtPage />
     </v-main>
     <v-snackbar v-model="displayErrorMessage" color="warning" timeout="6000">
@@ -238,8 +238,7 @@ const logout = useLogout();
   margin-bottom: -2px;
 }
 
-/* The scrollable v-main clips printouts to one viewport, and the hidden app bar and
-   drawer still reserve space; let the content flow across pages at full width instead. */
+/* The hidden app bar and drawer still reserve space; print at full width instead. */
 @media print {
   html,
   body,
@@ -249,12 +248,7 @@ const logout = useLogout();
   .v-application__wrap {
     min-height: 0 !important;
   }
-  .v-main,
-  .v-main__scroller {
-    position: static !important;
-    display: block !important;
-    height: auto !important;
-    overflow: visible !important;
+  .v-main {
     padding: 0 !important;
   }
 }
