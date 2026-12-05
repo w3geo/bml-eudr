@@ -31,6 +31,9 @@ export default defineNuxtConfig({
   robots: {
     disallow: ['/auth/'],
   },
+  sitemap: {
+    zeroRuntime: true,
+  },
   routeRules: {
     // noindex header and meta tag, and not in the sitemap
     '/api/**': { robots: false },
@@ -91,6 +94,24 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    plugins: [
+      {
+        name: 'nuxt-css-sourcemap-compat',
+        config(config) {
+          // Nuxt 4.7 still sets Vite's deprecated CSS sourcemap option.
+          if (config.css?.devSourcemap !== undefined) {
+            config.dev ||= {};
+            if (typeof config.dev.sourcemap !== 'boolean') {
+              config.dev.sourcemap = {
+                css: config.css.devSourcemap,
+                ...config.dev.sourcemap,
+              };
+            }
+            delete config.css.devSourcemap;
+          }
+        },
+      },
+    ],
     build: {
       // Retain Vite's other baseline targets while supporting iOS 15.8 and its lack of import maps.
       target: ['chrome111', 'edge111', 'firefox114', 'safari15.8', 'ios15.8'],
