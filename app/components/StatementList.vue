@@ -421,8 +421,15 @@ const copyToClipboard = async (statement) => {
       }}
     </v-col>
     <v-col v-else>
-      Noch keine vorhanden. Erstellen Sie eine
-      <NuxtLink to="/statement"> vereinfachte Erklärung </NuxtLink>.
+      <p>
+        Noch keine vorhanden. Erstellen Sie eine
+        <NuxtLink to="/statement"> vereinfachte Erklärung </NuxtLink>.
+      </p>
+      <p class="mt-3 text-medium-emphasis">
+        Sie sehen Ihre Erklärung nicht? Sie müssen mit der gleichen Anmeldeart wie bei der
+        Erstellung der Erklärung angemeldet sein. Wenn Sie sich über eAMA mit ID Austria angemeldet
+        haben, wählen Sie wieder eAMA, nicht „Anmelden mit ID Austria“.
+      </p>
     </v-col>
   </v-row>
   <v-snackbar v-model="copied" timeout="3000">

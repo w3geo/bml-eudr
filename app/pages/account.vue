@@ -3,6 +3,7 @@ import { DevOnly } from '#components';
 import {
   mdiAccountRemove,
   mdiEmailFastOutline,
+  mdiHistory,
   mdiStar,
   mdiUnfoldLessHorizontal,
   mdiUnfoldMoreHorizontal,
@@ -58,6 +59,11 @@ const features = {
     { text: 'Rinder', type: 'con' },
   ],
 };
+
+/** @type {Record<string, keyof typeof features>} */
+const LOGIN_CARDS = { AMA: 'eama', USP: 'usp', IDA: 'idaustria', OTP: 'email', SMS: 'email' };
+const lastLoginProvider = useLastLoginProvider();
+const lastLoginCard = computed(() => LOGIN_CARDS[lastLoginProvider.value ?? '']);
 
 const email = ref();
 const otp = ref();
@@ -407,20 +413,14 @@ if (!statementsError.value) {
     <v-row v-if="!loggedIn">
       <v-col cols="12">
         <v-card href="./auth/ama" variant="tonal" color="primary" elevation="1">
-          <v-chip
-            class="recommended"
-            color="primary"
-            variant="flat"
-            size="small"
-            :prepend-icon="xs ? undefined : mdiStar"
-            :title="xs ? 'Empfohlen' : undefined"
-          >
-            <template v-if="xs">
-              <v-icon :icon="mdiStar" />
-              <span class="d-sr-only">Empfohlen</span>
-            </template>
-            <template v-else>Empfohlen</template>
-          </v-chip>
+          <LoginChip class="chip-end" :icon="mdiStar" label="Empfohlen" :compact="xs" />
+          <LoginChip
+            v-if="lastLoginCard === 'eama'"
+            class="chip-start"
+            :icon="mdiHistory"
+            label="Zuletzt verwendet"
+            :compact="xs"
+          />
           <v-card-title class="text-center text-high-emphasis pt-4"> Anmelden über </v-card-title>
           <v-card-actions class="d-flex justify-center">
             <v-img alt="eAMA" height="80" :src="`./logo_eama_${theme.value}.png`" />
@@ -459,6 +459,9 @@ if (!statementsError.value) {
           min-height="180"
           href="./auth/usp"
         >
+          <div v-if="lastLoginCard === 'usp'" class="text-center pt-3">
+            <LoginChip :icon="mdiHistory" label="Zuletzt verwendet" />
+          </div>
           <v-card-title class="text-center"> Anmelden über </v-card-title>
           <v-card-actions class="d-flex justify-center">
             <v-img
@@ -478,6 +481,9 @@ if (!statementsError.value) {
           min-height="180"
           href="./auth/idaustria"
         >
+          <div v-if="lastLoginCard === 'idaustria'" class="text-center pt-3">
+            <LoginChip :icon="mdiHistory" label="Zuletzt verwendet" />
+          </div>
           <v-card-title class="text-center"> Anmelden mit </v-card-title>
           <v-card-actions class="d-flex justify-center min-h-0 pb-1">
             <v-img alt="ID Austria" height="28" :src="`./id-austria-logo-${theme.value}.png`" />
@@ -490,6 +496,9 @@ if (!statementsError.value) {
       </v-col>
       <v-col cols="12" sm="6" md="4">
         <v-card class="fill-height d-flex flex-column justify-center" min-height="180">
+          <div v-if="lastLoginCard === 'email'" class="text-center pt-3">
+            <LoginChip :icon="mdiHistory" label="Zuletzt verwendet" />
+          </div>
           <v-card-title v-if="!emailSubmitted" class="text-center"> Anmelden mit </v-card-title>
           <v-card-title v-else class="text-center"> Einmalcode eingeben </v-card-title>
           <v-card-actions class="d-flex justify-center">
@@ -627,9 +636,15 @@ if (!statementsError.value) {
   top: -1px;
   margin: 0 0.15em;
 }
-.recommended {
+.chip-start,
+.chip-end {
   position: absolute;
   top: 12px;
+}
+.chip-start {
+  left: 12px;
+}
+.chip-end {
   right: 12px;
 }
 </style>
