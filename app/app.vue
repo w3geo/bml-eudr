@@ -30,6 +30,7 @@ const theme = useColorMode();
 const { mdAndUp } = useDisplay();
 const { loggedIn } = useUserSession();
 const { errorMessage, displayErrorMessage } = useErrorMessage();
+useLastLoginProvider();
 const drawer = ref(false);
 const router = useRouter();
 const routes = router.getRoutes();
