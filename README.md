@@ -106,10 +106,15 @@ Now import the `schlaege.csv` and `hofstellen.csv` files into the database, usin
 * `schlaege.csv` goes into the `lfbis_field` table
 * `hofstellen.csv` goes into the `lfbis_farm` table
 
-These tables are also used to check LFBIS numbers at SMS login and when saving a manually entered
-LFBIS identifier. A number missing from both tables is rejected; this does not verify ownership.
-
 Be sure to empty existing contents of the tables before importing new data!
+
+## Import LFBIS numbers
+
+The complete list of LFBIS numbers is provided by BMLUK as `l006_lfbis_stammdaten.csv` (columns `bnr` and `status`; only `Aktiv` numbers are imported). It is used to check LFBIS numbers at SMS login and when saving a manually entered LFBIS identifier. A number missing from the `lfbis` table is rejected; this does not verify ownership. To create the SQL that replaces the contents of the `lfbis` table, use
+```sh
+node scripts/lfbis-numbers.js --in l006_lfbis_stammdaten.csv --out lfbis.sql
+```
+and run `lfbis.sql` against the database. It empties the table before inserting, all in a single transaction.
 
 ## TRACES API v1 → v3 changes
 
