@@ -5,6 +5,7 @@ import { hideBin } from 'yargs/helpers';
 import fs from 'fs';
 import path from 'path';
 import readline from 'readline';
+import { writeTableSql } from './lib/table-sql.js';
 
 const argv = yargs(hideBin(process.argv))
   .option('in', {
@@ -20,8 +21,6 @@ const argv = yargs(hideBin(process.argv))
     demandOption: true,
   })
   .help().argv;
-
-const BATCH_SIZE = 1000;
 
 const inputPath = path.resolve(argv.in);
 const outputPath = path.resolve(argv.out);
@@ -60,23 +59,16 @@ rl.on('line', (line) => {
   }
 });
 
-rl.on('close', () => {
-  const out = fs.createWriteStream(outputPath);
-  out.write('BEGIN;\nTRUNCATE TABLE "lfbis";\n');
-  const all = [...numbers];
-  for (let i = 0; i < all.length; i += BATCH_SIZE) {
-    const values = all
-      .slice(i, i + BATCH_SIZE)
-      .map((bnr) => `('${bnr}')`)
-      .join(',');
-    out.write(`INSERT INTO "lfbis" ("lfbis") VALUES ${values};\n`);
-  }
-  out.write('COMMIT;\n');
-  out.end();
-  out.on('finish', () => {
-    console.log(`${all.length} LFBIS numbers written to ${outputPath}`);
-    if (skipped) {
-      console.warn(`${skipped} lines skipped because of an invalid bnr`);
-    }
+rl.on('close', async () => {
+  const rows = [...numbers].map((bnr) => [bnr]);
+  await writeTableSql(outputPath, {
+    table: 'lfbis',
+    columns: [['lfbis', 'varchar(10) NOT NULL']],
+    primaryKey: 'lfbis',
+    rows,
   });
+  console.log(`${rows.length} LFBIS numbers written to ${outputPath}`);
+  if (skipped) {
+    console.warn(`${skipped} lines skipped because of an invalid bnr`);
+  }
 });

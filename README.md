@@ -96,17 +96,12 @@ To convert the AMA client certificate to .crt and .key files for use with Node H
 
 LFBIS-INSPIRE link tables are provided by AMA. When handling this data, be aware that the process is subject to GDPR regulations. This means: delete all data when finished processing, and use it only in the way described in this process.
 
-Link data is provided as a set of two CSV files, one for fields ("SCHLAEGE" and one for farms ("HOFSTELLEN"). To bring them into the correct form, use the `scripts/lfbis-inspire.js` script, e.g.
+Link data is provided as a set of two CSV files, one for fields ("SCHLAEGE") and one for farms ("HOFSTELLEN"). To create the SQL that replaces the contents of the corresponding table, use the `scripts/lfbis-inspire.js` script, e.g.
 ```sh
-node scripts/lfbis-inspire.js --in VERKN_INSPIRE_SCHLAEGE_BNR.csv --out schlaege.csv
-node scripts/lfbis-inspire.js --in VERKN_INSPIRE_HOFSTELLEN_BNR.csv --out hofstellen.csv
+node scripts/lfbis-inspire.js --in VERKN_INSPIRE_SCHLAEGE_BNR.csv --table lfbis_field --out schlaege.sql
+node scripts/lfbis-inspire.js --in VERKN_INSPIRE_HOFSTELLEN_BNR.csv --table lfbis_farm --out hofstellen.sql
 ```
-Now import the `schlaege.csv` and `hofstellen.csv` files into the database, using your preferred database management tool:
-
-* `schlaege.csv` goes into the `lfbis_field` table
-* `hofstellen.csv` goes into the `lfbis_farm` table
-
-Be sure to empty existing contents of the tables before importing new data!
+and run `schlaege.sql` and `hofstellen.sql` against the database. Each drops and recreates its table in a single transaction, keeping the table's owner, so it also works when the import runs as a different database user than the app. While the transaction runs, the app's queries on that table wait, so run it from a machine with a fast connection to the database.
 
 ## Import LFBIS numbers
 
@@ -114,7 +109,7 @@ The complete list of LFBIS numbers is provided by BMLUK as `l006_lfbis_stammdate
 ```sh
 node scripts/lfbis-numbers.js --in l006_lfbis_stammdaten.csv --out lfbis.sql
 ```
-and run `lfbis.sql` against the database. It empties the table before inserting, all in a single transaction.
+and run `lfbis.sql` against the database. Like the link table SQL, it replaces the table in a single transaction.
 
 ## TRACES API v1 → v3 changes
 
