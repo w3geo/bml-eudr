@@ -27,11 +27,10 @@ registerHooks({
 const { createRateLimiter } = await import('../server/utils/rate-limit.js');
 const users = (await import('../server/db/schema/users.js')).default;
 
-test('saving a manually entered LFBIS checks the link tables', async (t) => {
+test('saving a manually entered LFBIS checks the lfbis table', async (t) => {
   const client = new PGlite();
   await client.exec(`
-    CREATE TABLE lfbis_farm (lfbis varchar(10) NOT NULL, "localId" varchar(25) NOT NULL);
-    CREATE TABLE lfbis_field (lfbis varchar(10) NOT NULL, "localId" varchar(25) NOT NULL);
+    CREATE TABLE lfbis (lfbis varchar(10) PRIMARY KEY);
     CREATE TABLE users (
       id varchar(127) PRIMARY KEY, name varchar(127), address varchar(255),
       "identifierType" varchar(3), "identifierValue" varchar(15), "loginProvider" varchar(3),
@@ -40,8 +39,7 @@ test('saving a manually entered LFBIS checks the link tables', async (t) => {
       "otpRequestCount" smallint NOT NULL DEFAULT 0, "createdAt" timestamptz NOT NULL DEFAULT now(),
       "lastLoginAt" timestamptz
     );
-    INSERT INTO lfbis_farm VALUES ('1234567', 'farm');
-    INSERT INTO lfbis_field VALUES ('7654321', 'field');
+    INSERT INTO lfbis VALUES ('1234567'), ('7654321');
   `);
   const db = drizzle({ client });
   await db.insert(users).values(
@@ -112,7 +110,7 @@ test('saving a manually entered LFBIS checks the link tables', async (t) => {
   const [stored] = await db.select().from(users).where(eq(users.id, 'email'));
   assert.equal(stored.identifierValue, '1234567');
 
-  // Login-provided identifiers are neither replaced nor checked against the link tables.
+  // Login-provided identifiers are neither replaced nor checked against the lfbis table.
   assert.equal((await save('sms', '1234567')).status, 200);
   assert.equal(sessions.get('sms').secure.identifierValue, '9999999');
 
