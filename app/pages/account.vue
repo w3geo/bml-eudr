@@ -399,9 +399,8 @@ if (!statementsError.value) {
             Details.
           </p>
           <p>
-            Für vereinfachte Erklärungen mit Rindern werden Betriebsnummer und Anzahl der Rinder
-            nach Vergabe der Identifikationsnummer an die AMA übermittelt. Das gilt auch für
-            Erklärungen, deren Identifikationsnummer bei der Löschung noch aussteht.
+            Noch ausständige Übermittlungen von Rinderzahlen an die AMA sind von der Löschung nicht
+            betroffen.
           </p>
         </v-card-text>
         <v-card-actions>
