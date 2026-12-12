@@ -6,6 +6,7 @@ useSeoMeta({
   description,
   ogDescription: description,
 });
+const { loggedIn } = useUserSession();
 </script>
 
 <template>
@@ -101,9 +102,11 @@ useSeoMeta({
               </ul>
             </div>
             <div class="text-body-1 mb-2">
-              Unabhängig von der Art der Anmeldung können Sie Ihr Konto jederzeit auf der Seite
-              „Mein Konto“ löschen. Ist das nicht möglich, können Sie die Löschung durch formlose
-              Mitteilung an
+              Unabhängig von der Art der Anmeldung können Sie Ihr Konto jederzeit
+              <DeleteAccountLink v-if="loggedIn" /><template v-else
+                >löschen. Melden Sie sich dazu an, dann erscheint an dieser Stelle der Link „hier
+                löschen“</template
+              >. Ist das nicht möglich, können Sie die Löschung durch formlose Mitteilung an
               <a href="mailto:service.entwaldung@bmluk.gv.at" class="text-primary"
                 >service.entwaldung@bmluk.gv.at</a
               >
