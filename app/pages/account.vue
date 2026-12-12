@@ -300,6 +300,7 @@ if (!statementsError.value) {
 
 <template>
   <v-container>
+    <h1 class="d-sr-only">Mein Konto</h1>
     <v-row>
       <v-col>
         <v-card v-if="loggedIn">

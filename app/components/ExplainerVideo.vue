@@ -54,7 +54,7 @@ function play() {
         v-if="!started"
         type="button"
         class="explainer-video-start"
-        :aria-label="`Video abspielen: ${props.title}`"
+        :aria-label="`Video abspielen: ${props.title}, ${durationText}`"
         @click="play"
       >
         <v-icon :icon="mdiPlay" size="48" color="white" class="explainer-video-play" />

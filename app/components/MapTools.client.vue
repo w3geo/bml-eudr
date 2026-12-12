@@ -227,7 +227,7 @@ function checkFile(file) {
 </script>
 
 <template>
-  <v-dialog v-model="fileUpload" max-width="400">
+  <v-dialog v-model="fileUpload" max-width="400" aria-label="GeoJSON laden">
     <v-form ref="fileForm" @submit.prevent="loadGeoJSON" @reset="file = null">
       <v-card>
         <v-card-title>GeoJSON laden</v-card-title>

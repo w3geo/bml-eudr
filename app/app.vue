@@ -103,12 +103,12 @@ const logout = useLogout();
       content-class="pointer-events-none"
       location="top"
       timeout="-1"
-      color="rgba(239, 108, 0, 0.75)"
+      color="rgba(255, 152, 0, 0.9)"
       rounded="pill"
       min-width="0"
       min-height="0"
     >
-      <div class="text-center text-subtitle-1 font-weight-bold">
+      <div class="text-center text-subtitle-1 font-weight-bold text-black">
         {{ environmentBanner }}
       </div>
     </v-snackbar>
