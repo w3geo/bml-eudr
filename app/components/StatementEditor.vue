@@ -314,7 +314,7 @@ async function validate() {
 </script>
 
 <template>
-  <v-dialog v-model="confirm" max-width="400">
+  <v-dialog v-model="confirm" max-width="400" aria-label="Änderungen verwerfen">
     <v-card v-if="editCommodity">
       <v-card-text>Änderungen werden nicht gespeichert. Möchten Sie fortfahren?</v-card-text>
       <v-card-actions>
@@ -327,6 +327,7 @@ async function validate() {
   <v-dialog
     :model-value="!!removeCommodity"
     max-width="400"
+    aria-label="Aus der Erklärung entfernen"
     @update:model-value="removeCommodity = null"
   >
     <v-card v-if="removeCommodity">
@@ -341,7 +342,7 @@ async function validate() {
     </v-card>
   </v-dialog>
 
-  <v-dialog v-model="confirmWithdraw" max-width="400">
+  <v-dialog v-model="confirmWithdraw" max-width="400" aria-label="Erklärung zurückziehen">
     <v-card>
       <v-card-text>
         Erklärung {{ original?.referenceNumber }} zurückziehen? Sie ist danach im
@@ -355,7 +356,11 @@ async function validate() {
     </v-card>
   </v-dialog>
 
-  <v-dialog v-model="map" fullscreen>
+  <v-dialog
+    v-model="map"
+    fullscreen
+    :aria-label="editCommodity ? COMMODITIES[editCommodity].title : undefined"
+  >
     <v-card v-if="editCommodity" class="h-100">
       <v-toolbar>
         <v-btn :icon="mdiClose" aria-label="Schließen" @click="exitPlaces(editCommodity)"></v-btn>

@@ -9,7 +9,7 @@ function accept() {
 }
 </script>
 <template>
-  <v-dialog v-model="showDisclaimer" persistent scrollable>
+  <v-dialog v-model="showDisclaimer" persistent scrollable aria-label="Haftungsausschluss">
     <v-card title="Haftungsausschluss" data-nosnippet>
       <v-card-text>
         <div class="text-subtitle-1 mb-2">Sehr geehrte Benutzerin, sehr geehrter Benutzer,</div>

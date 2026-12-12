@@ -23,8 +23,23 @@ async function deleteAccount() {
 </script>
 
 <template>
-  <a href="#" class="text-primary" @click.prevent="deleteDialog = true">hier löschen</a>
-  <v-dialog v-model="deleteDialog" max-width="560" :persistent="deleting" scrollable>
+  <v-dialog
+    v-model="deleteDialog"
+    max-width="560"
+    :persistent="deleting"
+    scrollable
+    aria-label="Konto löschen"
+  >
+    <template #activator="{ props }">
+      <button
+        type="button"
+        v-bind="props"
+        class="delete-account-link text-primary text-decoration-underline"
+        aria-label="Konto hier löschen"
+      >
+        hier löschen
+      </button>
+    </template>
     <v-card title="Konto löschen?">
       <v-card-text>
         <p class="mb-3">
@@ -49,3 +64,10 @@ async function deleteAccount() {
     </v-card>
   </v-dialog>
 </template>
+
+<style scoped>
+.delete-account-link {
+  font: inherit;
+  vertical-align: baseline;
+}
+</style>

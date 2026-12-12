@@ -150,6 +150,7 @@ async function fitMap() {
   <v-dialog
     :model-value="modelValue"
     max-width="800"
+    aria-label="Lokalisierungen"
     @update:model-value="emit('update:modelValue', $event)"
     @after-enter="fitMap"
   >

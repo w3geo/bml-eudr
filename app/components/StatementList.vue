@@ -260,7 +260,7 @@ const copyToClipboard = async (statement) => {
           <v-card-title class="pa-0 d-flex align-center ga-1">
             <template v-if="item.referenceNumber">
               {{ item.referenceNumber }}
-              <span v-if="formatVersion(item)" class="text-medium-emphasis">
+              <span v-if="formatVersion(item)" class="opacity-70">
                 {{ formatVersion(item) }}
               </span>
             </template>
