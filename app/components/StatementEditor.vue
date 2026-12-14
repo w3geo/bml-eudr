@@ -332,8 +332,8 @@ async function validate() {
   >
     <v-card v-if="removeCommodity">
       <v-card-text>
-        {{ COMMODITIES[removeCommodity].title }} aus der Erklärung entfernen? Die eingegebenen
-        Mengen und Lokalisierungen gehen dabei verloren.
+        {{ COMMODITIES[removeCommodity].title }} aus der Erklärung entfernen? Das bedeutet, dass Sie
+        künftig {{ COMMODITIES[removeCommodity].title }} nicht mehr in Verkehr bringen möchten.
       </v-card-text>
       <v-card-actions>
         <v-btn @click="removeCommodity = null"> Abbrechen </v-btn>
@@ -342,16 +342,17 @@ async function validate() {
     </v-card>
   </v-dialog>
 
-  <v-dialog v-model="confirmWithdraw" max-width="400" aria-label="Erklärung zurückziehen">
+  <v-dialog v-model="confirmWithdraw" max-width="400" aria-label="Erklärung widerrufen">
     <v-card>
       <v-card-text>
-        Erklärung {{ original?.referenceNumber }} zurückziehen? Sie ist danach im
-        EU-Informationssystem TRACES nicht mehr gültig und wird hier nicht mehr angezeigt. Das kann
-        nicht rückgängig gemacht werden.
+        Erklärung {{ original?.referenceNumber }} widerrufen? Wenn Sie nur die Mengen ändern
+        möchten, verwenden Sie bitte die Änderungsfunktion. Eine Widerrufung ist nur vorgesehen,
+        wenn Sie künftig keine der in der Erklärung angegebenen Rohstoffe mehr in Verkehr bringen
+        möchten.
       </v-card-text>
       <v-card-actions>
         <v-btn @click="confirmWithdraw = false"> Abbrechen </v-btn>
-        <v-btn color="error" @click="withdraw"> Zurückziehen </v-btn>
+        <v-btn color="error" @click="withdraw"> Widerrufen </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -547,7 +548,7 @@ async function validate() {
                 :disabled="submitting"
                 @click="confirmWithdraw = true"
               >
-                Erklärung zurückziehen
+                Erklärung widerrufen
               </v-btn>
             </template>
           </v-card-actions>
