@@ -28,9 +28,6 @@ export default defineNuxtConfig({
     name: 'EUDR Meldung',
     indexable: false,
   },
-  robots: {
-    disallow: ['/auth/'],
-  },
   sitemap: {
     zeroRuntime: true,
   },
