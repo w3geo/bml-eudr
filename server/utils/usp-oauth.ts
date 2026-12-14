@@ -85,7 +85,6 @@ export function defineOAuthUSPEventHandler({
         //FIXME Set correct default
         'https://eid2.oesterreich.gv.at/auth/idp/profile/oidc/token',
       authorizationParams: {},
-      scope: ['openid'],
     }) as OAuthUSPConfig;
 
     if (!config.clientId || !config.clientSecret) {
@@ -140,7 +139,7 @@ export function defineOAuthUSPEventHandler({
           response_type: 'code',
           client_id: config.clientId,
           redirect_uri: redirectURL,
-          scope: config.scope?.join(' '),
+          scope: (config.scope || ['openid']).join(' '),
           ...config.authorizationParams,
           ...startOAuthLogin(event, 'usp'),
         }),
