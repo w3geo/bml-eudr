@@ -9,6 +9,7 @@ import {
   mdiPencil,
   mdiPrinter,
   mdiTableArrowDown,
+  mdiViewList,
 } from '@mdi/js';
 import { FetchError } from 'ofetch';
 
@@ -41,6 +42,28 @@ const statementsErrorMessage = computed(
 );
 
 statementCount.value = statements.value?.length || 0;
+
+const route = useRoute();
+const referenceNumberFilter = computed(() =>
+  typeof route.query.nr === 'string'
+    ? route.query.nr
+        .toUpperCase()
+        .split(',')
+        .map((nr) => nr.trim())
+        .filter(Boolean)
+    : [],
+);
+const visibleStatements = computed(() =>
+  referenceNumberFilter.value.length
+    ? statements.value?.filter((s) => referenceNumberFilter.value.includes(s.referenceNumber ?? ''))
+    : statements.value,
+);
+const missingReferenceNumbers = computed(() =>
+  referenceNumberFilter.value.filter(
+    (nr) => !statements.value?.some((s) => s.referenceNumber === nr),
+  ),
+);
+const showAll = () => navigateTo({ query: { ...route.query, nr: undefined } }, { replace: true });
 
 // TRACES issues reference numbers in batches every 5 minutes (around :00, :05, :10, ...), so
 // pending statements are checked once shortly after each batch, with a single request for all.
@@ -78,6 +101,24 @@ async function refreshPending() {
 }
 
 onNuxtReady(scheduleRefresh);
+const detailsRequested = new Set();
+onMounted(() =>
+  watch(
+    visibleStatements,
+    async (visible) => {
+      if (!referenceNumberFilter.value.length) {
+        return;
+      }
+      for (const statement of visible ?? []) {
+        if (!statement.commodities && !detailsRequested.has(statement.sdId)) {
+          detailsRequested.add(statement.sdId);
+          await toggleFullStatement(statement.sdId);
+        }
+      }
+    },
+    { immediate: true },
+  ),
+);
 onBeforeUnmount(() => {
   clearTimeout(refreshTimeout);
   document.removeEventListener('visibilitychange', refreshPending);
@@ -252,8 +293,19 @@ const copyToClipboard = async (statement) => {
 </script>
 
 <template>
+  <v-row v-if="statementCount > 0 && missingReferenceNumbers.length">
+    <v-col cols="12">
+      Unter Ihren Erklärungen gibt es keine mit
+      {{
+        missingReferenceNumbers.length === 1
+          ? 'der Identifikationsnummer'
+          : 'den Identifikationsnummern'
+      }}
+      {{ missingReferenceNumbers.join(', ') }}.
+    </v-col>
+  </v-row>
   <v-row v-if="statementCount > 0">
-    <v-col v-for="item in statements" :key="item.sdId" :cols="mdAndUp ? 6 : 12">
+    <v-col v-for="item in visibleStatements" :key="item.sdId" :cols="mdAndUp ? 6 : 12">
       <v-card color="green-darken-4">
         <v-card-item>
           <div class="text-caption">Identifikationsnummer</div>
@@ -411,6 +463,9 @@ const copyToClipboard = async (statement) => {
           </v-btn>
         </v-card-actions>
       </v-card>
+    </v-col>
+    <v-col v-if="referenceNumberFilter.length" cols="12">
+      <v-btn variant="tonal" :prepend-icon="mdiViewList" @click="showAll">Alle anzeigen</v-btn>
     </v-col>
   </v-row>
   <v-row v-else>
