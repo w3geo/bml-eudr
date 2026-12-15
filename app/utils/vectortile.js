@@ -26,13 +26,22 @@ const maps = {};
 function getMap(feature, source, zoom) {
   const key = feature.get('mvt:layer');
   if (!maps[key]) {
+    const tileLoadFunction = source.getTileLoadFunction();
     const layer = new VectorTileLayer({
       renderMode: 'vector',
       source: new VectorTileSource({
         format: new MVT({
           layers: [key],
         }),
-        tileLoadFunction: source.getTileLoadFunction(),
+        // Missing tiles (404) would otherwise make every render tile containing them fail
+        tileLoadFunction: (tile, url) => {
+          const vectorTile =
+            /** @type {import('ol/VectorTile.js').default<import('ol/render/Feature.js').default>} */ (
+              tile
+            );
+          vectorTile.onError = () => vectorTile.setFeatures([]);
+          tileLoadFunction(tile, url);
+        },
         tileUrlFunction: source.getTileUrlFunction(),
         tileGrid: createXYZ({
           minZoom: zoom,
