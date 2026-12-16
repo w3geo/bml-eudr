@@ -363,7 +363,7 @@ if (!statementsError.value) {
           />
           <v-card-title class="text-center text-high-emphasis pt-4"> Anmelden über </v-card-title>
           <v-card-actions class="d-flex justify-center">
-            <v-img alt="eAMA" height="80" :src="`./logo_eama_${theme.value}.png`" />
+            <v-img alt="eAMA" height="60" src="/logo_eama.svg" />
           </v-card-actions>
           <v-card-text class="text-center text-medium-emphasis pt-0">
             mit
