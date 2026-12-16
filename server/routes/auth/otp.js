@@ -168,14 +168,17 @@ export default defineEventHandler(async (event) => {
       }
       await sendSms({ to: phone, content });
     } else {
+      // Not awaited: SMTP servers can take minutes to confirm a delivered message.
       // "Code" as a separate word helps Safari (iOS/macOS) offer the code from Mail for AutoFill
-      await sendMail({
-        subject: `Ihr Code für EUDR Meldung: ${code}`,
-        text:
-          `Ihr Code für EUDR Meldung: ${code}\n\n` +
-          'Geben Sie diesen Code ein, um Ihr Login abzuschließen.',
-        to: id,
-      });
+      event.waitUntil(
+        sendMail({
+          subject: `Ihr Code für EUDR Meldung: ${code}`,
+          text:
+            `Ihr Code für EUDR Meldung: ${code}\n\n` +
+            'Geben Sie diesen Code ein, um Ihr Login abzuschließen.',
+          to: id,
+        }).catch((error) => console.error('Sending login code by e-mail failed:', error)),
+      );
     }
     return sendNoContent(event, 201);
   }

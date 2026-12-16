@@ -27,6 +27,9 @@ const useSmtpTransporter = async () => {
       port: Number(port),
       secure: Boolean(secure),
       auth: user ? { user, pass } : undefined,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 30000,
     },
     {
       from,
