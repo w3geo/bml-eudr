@@ -20,6 +20,30 @@ function toIntegers(polygon) {
 }
 
 /**
+ * Rounds to 6 decimals, because TRACES truncates to 6 decimals before validating.
+ * @param {import('geojson').Geometry | null} geometry
+ * @returns {import('geojson').Geometry | null}
+ */
+export function roundGeometry(geometry) {
+  /** @param {import('geojson').Position[]} ring */
+  const roundRing = (ring) =>
+    ring.map(([x, y]) => [
+      Math.round(Number(x) * SCALE) / SCALE,
+      Math.round(Number(y) * SCALE) / SCALE,
+    ]);
+  if (geometry?.type === 'Polygon') {
+    return { ...geometry, coordinates: geometry.coordinates.map(roundRing) };
+  }
+  if (geometry?.type === 'MultiPolygon') {
+    return {
+      ...geometry,
+      coordinates: geometry.coordinates.map((polygon) => polygon.map(roundRing)),
+    };
+  }
+  return geometry;
+}
+
+/**
  * @param {Point[][]} polygon
  * @returns {PolygonCoordinates}
  */

@@ -6,7 +6,7 @@ import {
   NET_WEIGHT_TOLERANCE_PERCENT,
 } from '~~/shared/utils/constants.js';
 import { removeHoles } from '~~/shared/utils/remove-holes.js';
-import { repairGeometry } from '~~/shared/utils/repair-geometry.js';
+import { repairGeometry, roundGeometry } from '~~/shared/utils/repair-geometry.js';
 
 /** @typedef {'AVAILABLE' | 'SUBMITTED' | 'REJECTED' | 'WITHDRAWN' | 'ARCHIVED' | 'SUSPENDED' | 'UPDATED' | 'GROUPED' | 'OBSOLETE' | 'CANCELLED' | 'UNKNOWN'} TracesStatus */
 
@@ -120,13 +120,22 @@ function parseXml(text) {
  * @returns {string}
  */
 function getFaultMessage(xml) {
-  const faultString = xml.getElementsByTagName('faultstring').item(0)?.textContent;
-  const message = xml.getElementsByTagNameNS(errorNS, 'Message').item(0)?.textContent;
-  const detail = [faultString, message]
-    .map((s) => s?.trim())
-    .filter(Boolean)
-    .join(': ');
-  return detail ? `Das EU-Informationssystem TRACES meldet einen Fehler: „${detail}“.` : '';
+  const faultString = xml.getElementsByTagName('faultstring').item(0)?.textContent?.trim();
+  const messageElements = xml.getElementsByTagNameNS(errorNS, 'Message');
+  const messages = [];
+  for (let i = 0; i < messageElements.length; ++i) {
+    const message = messageElements.item(i)?.textContent?.trim();
+    if (message) {
+      messages.push(message);
+    }
+  }
+  const detail = [faultString, messages.join(' ')].filter(Boolean).join(': ');
+  if (!detail) {
+    return '';
+  }
+  const errors = messages.length > 1 ? 'Fehler' : 'einen Fehler';
+  const end = /[.!?]$/.test(detail) ? '' : '.';
+  return `Das EU-Informationssystem TRACES meldet ${errors}: „${detail}“${end}`;
 }
 
 /**
@@ -317,9 +326,10 @@ function getTracesGeojson(geojson) {
   return {
     ...withoutHoles,
     features: withoutHoles.features.flatMap((feature) => {
-      const { geometry, changed } = repairGeometry(feature.geometry, { allowHoles: false });
+      const rounded = roundGeometry(feature.geometry);
+      const { geometry, changed } = repairGeometry(rounded, { allowHoles: false });
       if (!changed) {
-        return [feature];
+        return [{ ...feature, geometry: rounded }];
       }
       return geometry ? [{ ...feature, geometry }] : [];
     }),
