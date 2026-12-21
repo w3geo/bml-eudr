@@ -119,6 +119,11 @@ export default defineNuxtConfig({
   },
   vuetify: {
     vuetifyOptions: {
+      localeMessages: ['de', 'en'],
+      locale: {
+        locale: 'de',
+        fallback: 'en',
+      },
       icons: {
         defaultSet: 'mdi-svg',
       },
