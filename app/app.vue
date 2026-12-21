@@ -39,6 +39,7 @@ const items = routes
   .sort((a, b) => Number(a.meta.sort) - Number(b.meta.sort))
   .map((route) => ({ title: route.meta.title, to: route.path }));
 const legalItems = [
+  { title: 'Häufige Fragen (FAQ)', to: '/faq' },
   {
     title: 'Informationen zur EUDR',
     href: 'https://www.bmluk.gv.at/im-fokus/eu-entwaldungsverordnung.html',

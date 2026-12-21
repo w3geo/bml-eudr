@@ -51,6 +51,7 @@
     "drizzle-kit": "^1.0.0-rc.4",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.3",
+    "mammoth": "^1.13.1",
     "nuxi": "^3.27.0",
     "vue-tsc": "^3.0.5",
     "yargs": "^17.7.2"
