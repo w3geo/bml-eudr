@@ -1,0 +1,120 @@
+[
+  {
+    "title": "1. Anmeldung und Zugang",
+    "items": [
+      {
+        "question": "Welche Anmeldemöglichkeiten gibt es?",
+        "answer": "<p>Für die Anmeldung bei eudr-meldung.at stehen vier Möglichkeiten zur Verfügung:</p><ul><li>eAMA-Partnerlogin</li><li>Unternehmensserviceportal (USP)</li><li>ID Austria</li><li>E-Mail.</li></ul><p>Die verfügbaren Anmeldewege sind eigenständig und voneinander getrennt. Über eAMA und USP können – sofern die entsprechenden Voraussetzungen vorliegen – bestehende Verwaltungsdaten übernommen werden.</p>"
+      },
+      {
+        "question": "Welcher Zugang ist für Rindermeldungen erforderlich?",
+        "answer": "<p>Für Meldungen betreffend Rinder ist der Zugang über eAMA zu verwenden. Die über eudr-meldung.at erzeugte Identifikationsnummer wird dabei automatisch an die AMA-Rinderdatenbank übermittelt. Eine nachträgliche Übertragung einer über ID Austria, USP oder E-Mail erzeugten Nummer in eine eAMA-Meldung ist nicht möglich.</p>"
+      },
+      {
+        "question": "Kann ich mich mit ID Austria für einen Betrieb oder eine Organisation anmelden?",
+        "answer": "<p>ID Austria ist ein persönlicher Zugang und ordnet die Anmeldung einer natürlichen Person zu. Daher können persönliche Daten der anmeldenden Person angezeigt werden. Für Unternehmen und andere Organisationen kann – sofern die Voraussetzungen erfüllt sind – der Zugang über das USP verwendet werden. Alternativ steht die Anmeldung per E-Mail zur Verfügung.</p>"
+      },
+      {
+        "question": "Was kann ich tun, wenn der E-Mail-Code nicht ankommt?",
+        "answer": "<p>Prüfen Sie zunächst den Spam- bzw. Junk-Mail-Ordner. Achten Sie außerdem darauf, dass die eingegebene E-Mail-Adresse korrekt ist. Sollte der sechsstellige Bestätigungscode weiterhin nicht eintreffen, versuchen Sie es nach einiger Zeit erneut oder wenden Sie sich an den Support.</p>"
+      },
+      {
+        "question": "Warum funktioniert die Anmeldung mit ID Austria möglicherweise nicht?",
+        "answer": "<p>Für einzelne Funktionen, insbesondere den Abruf von Adressdaten, kann die Vollfunktion der ID Austria erforderlich sein. Wenn die Anmeldung oder die Übernahme von Daten nicht funktioniert, prüfen Sie bitte den Status Ihrer ID Austria und versuchen Sie gegebenenfalls einen anderen verfügbaren Anmeldeweg.</p>"
+      }
+    ]
+  },
+  {
+    "title": "2. Identifikation und Betriebsdaten",
+    "items": [
+      {
+        "question": "Welche Identifikationsnummer kann ich angeben?",
+        "answer": "<p>Je nach Anmeldeweg und Verfügbarkeit können unterschiedliche Identifikationsmerkmale verwendet werden, beispielsweise GLN, Steuernummer, UID-Nummer oder LFBIS-Betriebsnummer. Bei einer Anmeldung über eAMA oder USP können bestimmte Angaben bereits aus vorhandenen Verwaltungsdaten übernommen werden. Bitte achten Sie darauf, die passende und gültige Nummer auszuwählen.</p>"
+      },
+      {
+        "question": "Was mache ich, wenn meine LFBIS-Nummer nicht gefunden wird?",
+        "answer": "<p>Prüfen Sie zunächst, ob die LFBIS-Nummer korrekt eingegeben wurde und ob es sich um eine aktive Betriebsnummer handelt.</p>"
+      },
+      {
+        "question": "Wie kann ich eine Erklärung für eine andere Person oder einen anderen Betrieb abgeben?",
+        "answer": "<p>Bei der Erstellung einer Erklärung müssen die Daten jener Person bzw. jenes Unternehmens angegeben werden, für das die Erklärung abgegeben wird. Achten Sie darauf, dass die Angaben eindeutig zugeordnet und korrekt sind. Verwenden Sie einen Anmeldeweg, der für den jeweiligen Anwendungsfall geeignet ist.</p>"
+      }
+    ]
+  },
+  {
+    "title": "3. Vereinfachte Erklärung und Identifikationsnummer",
+    "items": [
+      {
+        "question": "Wie erhalte ich meine Identifikationsnummer?",
+        "answer": "<p>Melden Sie sich zunächst mit einem der verfügbaren Anmeldewege an und vervollständigen Sie die erforderlichen Personen- bzw. Betriebsdaten. Wählen Sie anschließend den Bereich „Vereinfachte Erklärung“, das betreffende Produkt und die erforderlichen Angaben aus. Nach dem Absenden wird die Erklärung übermittelt und eine Identifikationsnummer generiert.</p>"
+      },
+      {
+        "question": "Wo finde ich meine erstellte Identifikationsnummer?",
+        "answer": "<p>Ihre erstellten Erklärungen und Identifikationsnummern finden Sie im Bereich „Mein Konto“. Bitte melden Sie sich dafür mit genau jenem Anmeldeweg an, den Sie bei der Erstellung der Erklärung verwendet haben. Die verschiedenen Zugänge sind technisch voneinander getrennt.</p>"
+      },
+      {
+        "question": "Wie kann ich die Erklärung oder Identifikationsnummer speichern bzw. ausdrucken?",
+        "answer": "<p>Öffnen Sie die betreffende Erklärung im Bereich „Mein Konto“. Dort können Sie die Identifikationsnummer über die Druckfunktion ausgeben und bei Bedarf als PDF speichern.</p>"
+      },
+      {
+        "question": "Kann ich eine fehlerhafte Meldung ändern oder zurückziehen?",
+        "answer": "<p>Ja. Sofern die entsprechende Funktion für die Erklärung verfügbar ist, können Sie diese im Bereich „Mein Konto“ bearbeiten oder zurückziehen. Wählen Sie dazu die betreffende Erklärung und anschließend die Funktion „Ändern“ bzw. „Erklärung zurückziehen“. Folgen Sie den angezeigten Schritten und bestätigen Sie die Änderung bzw. den Rückzug.</p>"
+      },
+      {
+        "question": "Kann ich eine Identifikationsnummer nachträglich auf einen anderen Anmeldeweg übertragen?",
+        "answer": "<p>Nein. Die Anmeldewege eAMA, USP, ID Austria und E-Mail werden eigenständig geführt. Eine nachträgliche Verknüpfung oder Übertragung einer Identifikationsnummer zwischen diesen Zugängen ist technisch nicht möglich. Wenn eine Erklärung über einen anderen Zugang erstellt werden soll, muss die ursprüngliche Erklärung – sofern die Funktion verfügbar ist – zunächst über den ursprünglichen Zugang zurückgezogen werden.</p>"
+      },
+      {
+        "question": "Was ist bei einer versehentlich doppelt erstellten Meldung zu tun?",
+        "answer": "<p>Prüfen Sie im Bereich „Mein Konto“, über welchen Anmeldeweg die jeweilige Erklärung erstellt wurde. Melden Sie sich mit diesem Zugang an und ziehen Sie eine nicht benötigte Erklärung gegebenenfalls zurück. Beachten Sie, dass eine Identifikationsnummer nicht zwischen unterschiedlichen Anmeldewegen übertragen werden kann. Für Rindermeldungen ist jedenfalls eAMA zu verwenden.</p>"
+      }
+    ]
+  },
+  {
+    "title": "4. PEFC und Identifikationsnummern",
+    "items": [
+      {
+        "question": "Werden Meldungen aus einer PEFC-Anwendung automatisch in eudr-meldung.at übernommen?",
+        "answer": "<p>Nein. PEFC und eudr-meldung.at sind getrennte Anwendungen. Eine in einer Anwendung erzeugte Identifikationsnummer wird nicht automatisch in die jeweils andere Anwendung übertragen.</p>"
+      },
+      {
+        "question": "Wie kann ich dieselbe Identifikationsnummer in PEFC und eudr-meldung.at verwenden?",
+        "answer": "<p>Wenn Sie künftig nur eine Identifikationsnummer verwenden möchten, ziehen Sie zunächst die bereits von PEFC generierte Nummer zurück. Erstellen Sie anschließend im PEFC-System eine neue Meldung und tragen Sie dort im dafür vorgesehenen Feld die bereits bestehende Identifikationsnummer von eudr-meldung.at ein. Die Identifikationsnummer von eudr-meldung.at umfasst die dort angebotenen Meldungen für Holz und Rinder.</p>"
+      }
+    ]
+  },
+  {
+    "title": "5. Holz, Soja und Rinder",
+    "items": [
+      {
+        "question": "Für welche Produkte kann ich die Anwendung verwenden?",
+        "answer": "<p>Die Anwendung eudr-meldung.at unterstützt vereinfachte Erklärungen für Holz, Soja und Rinder. Bitte beachten Sie, dass die Anwendung für die jeweils vorgesehenen Anwendungsfälle genutzt werden soll. Bei besonderen Geschäftsmodellen oder grenzüberschreitenden Sachverhalten ist zu prüfen, welche Pflichten nach den geltenden Vorgaben bestehen.</p>"
+      },
+      {
+        "question": "Müssen Direktvermarkterinnen und Direktvermarkter von Rindfleisch eine Erklärung abgeben?",
+        "answer": "<p>Ob eine Erklärung erforderlich ist, hängt insbesondere davon ab, welche Rolle der Betrieb bei der Erzeugung und Vermarktung der betreffenden Erzeugnisse einnimmt. Die Identifikationsnummer für das Lebendrind kann im beschriebenen Anwendungsfall auch für daraus gewonnenes Rindfleisch relevant sein.</p>"
+      },
+      {
+        "question": "Welche Holzmenge soll ich bei unregelmäßiger Nutzung angeben?",
+        "answer": "<p>Bei unregelmäßigen Einschlägen ist eine realistische Einschätzung der voraussichtlich erzeugten und in Verkehr gebrachten Menge maßgeblich. Berücksichtigen Sie dabei die Jahre, in denen tatsächlich Holz erzeugt bzw. vermarktet wird.</p>"
+      },
+      {
+        "question": "Können AMA-Flächendaten für die Erklärung verwendet werden?",
+        "answer": "<p>Wenn entsprechende AMA-Daten verfügbar sind, können diese im Rahmen der Erklärung übernommen bzw. herangezogen werden. Flächen, die nicht im System hinterlegt sind, können gegebenenfalls ergänzt und entsprechend lokalisiert werden.</p>"
+      }
+    ]
+  },
+  {
+    "title": "6. Technische Probleme und Unterstützung",
+    "items": [
+      {
+        "question": "Was kann ich tun, wenn nach dem Absenden keine Identifikationsnummer erscheint?",
+        "answer": "<p>Prüfen Sie zunächst im Bereich „Mein Konto“, ob die Erklärung aufscheint. Verwenden Sie dafür denselben Anmeldeweg wie bei der Erstellung. Sollte die Erklärung nicht angezeigt werden, warten Sie gegebenenfalls kurz und versuchen Sie es erneut. Bei weiterhin bestehenden Problemen wenden Sie sich bitte an den Support.</p>"
+      },
+      {
+        "question": "Wo erhalte ich Unterstützung bei der Nutzung der Anwendung?",
+        "answer": "<p>Auf der Website stehen Informationen und Erklärvideos zur Verfügung. Darüber hinaus unterstützen die Landwirtschaftskammern bei Fragen zur Anwendung. Bei technischen Problemen oder wenn Sie trotz der bereitgestellten Informationen nicht weiterkommen, können Sie sich an die angegebene Service-E-Mail-Adresse wenden.</p>"
+      }
+    ]
+  }
+]

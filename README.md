@@ -111,6 +111,14 @@ node scripts/lfbis-numbers.js --in l006_lfbis_stammdaten.csv --out lfbis.sql
 ```
 and run `lfbis.sql` against the database. Like the link table SQL, it replaces the table in a single transaction.
 
+## Update the FAQ
+
+The FAQ page (`app/pages/faq.vue`) shows the contents of `app/assets/faq.json`, which is generated from the Word document provided by BMLUK:
+```sh
+node scripts/faq.js --in FAQ_eudr-meldung_at.docx
+```
+In the document, categories have to be formatted as "Heading 1" ("Überschrift 1") and questions as "Heading 2" ("Überschrift 2"). Everything up to the next heading is the answer, which can contain paragraphs, lists, links and bold text. Review the changes to `faq.json` before committing them. The file is overwritten each time, so make changes in the Word document as well when editing `faq.json` by hand (answers are HTML).
+
 ## TRACES API v1 → v3 changes
 
 The TRACES EUDR API was updated from V1 (separate `EUDRSubmissionServiceV1` / `EUDRRetrievalServiceV1` endpoints) to V3 (`EUDRDueDiligenceStatementServiceV3`, unified). The following notes document fields and business rules that are **not obvious from the V3 XSD alone** but are enforced at runtime.
