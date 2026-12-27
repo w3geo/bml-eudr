@@ -1,6 +1,7 @@
 <script setup>
 // Shown before using the statement editor, once per browser session. Not on page load: search
 // engines would take the text for the content of every page.
+// The slot waits for acceptance: server-rendered, it would be visible before the dialog can open.
 const accepted = useCookie('disclaimer-accepted');
 const showDisclaimer = ref(!accepted.value);
 function accept() {
@@ -51,4 +52,5 @@ function accept() {
       </v-card-actions>
     </v-card>
   </v-dialog>
+  <slot v-if="!showDisclaimer" />
 </template>

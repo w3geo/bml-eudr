@@ -34,8 +34,9 @@ const steps = [
 
 <template>
   <template v-if="loggedIn">
-    <DisclaimerDialog />
-    <StatementEditor :key="editSdId ?? 'new'" :sd-id="editSdId" />
+    <DisclaimerDialog>
+      <StatementEditor :key="editSdId ?? 'new'" :sd-id="editSdId" />
+    </DisclaimerDialog>
   </template>
   <v-container v-else>
     <v-row>
