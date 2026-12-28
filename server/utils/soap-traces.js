@@ -152,6 +152,15 @@ function getRetryDelay(attempt, retryAfter) {
 }
 
 /**
+ * @typedef {Object} TracesResponse
+ * @property {number} status
+ * @property {Headers} headers
+ * @property {string} text
+ * @property {import('@xmldom/xmldom').Document | null} xml
+ * @property {boolean} isSoap
+ */
+
+/**
  * Send a SOAP request to TRACES.
  *
  * Throws a 500 error with a user-facing message when TRACES is busy or unreachable: HTTP 429/502/503/504, a 5xx response
@@ -164,7 +173,7 @@ function getRetryDelay(attempt, retryAfter) {
  * @param {string} soapAction
  * @param {() => string} getBody Called per attempt, so every attempt gets a fresh nonce and timestamp
  * @param {{ submit?: boolean, uncertainMessage?: string }} [options]
- * @returns {Promise<{ status: number, text: string, xml: import('@xmldom/xmldom').Document | null }>}
+ * @returns {Promise<TracesResponse>}
  */
 async function tracesRequest(
   soapAction,
@@ -199,7 +208,7 @@ async function tracesRequest(
       const busy =
         [429, 502, 503, 504].includes(response.status) || (response.status >= 500 && !isSoap);
       if (!busy) {
-        return { status: response.status, text, xml };
+        return { status: response.status, headers: response.headers, text, xml, isSoap };
       }
       reason = `HTTP ${response.status}`;
       retryAfter = response.headers.get('retry-after');
@@ -506,19 +515,38 @@ function getRetrieveSdXML(sdIds) {
 }
 
 /**
+ * SOAP responses in full, others (e.g. the error page of a proxy) as a single line.
+ * @param {TracesResponse} response
+ * @returns {string}
+ */
+function describeErrorResponse({ status, headers, text, isSoap }) {
+  if (isSoap) {
+    return `HTTP ${status} ${text}`;
+  }
+  const title = text.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim();
+  const content = title ? `title: ${title}` : `body: ${text.slice(0, 200)}`;
+  const headerEntries = [...headers].filter(([name]) => name !== 'set-cookie');
+  return `HTTP ${status}, no SOAP response, ${content.replace(/\s+/g, ' ')}, headers: ${JSON.stringify(Object.fromEntries(headerEntries))}`;
+}
+
+/**
  * @param {string} operation
- * @param {string} text
+ * @param {TracesResponse} response
  * @param {Array<PlainCommodityDataWithKey>} commodities
  * @param {boolean} geolocationVisible
  * @param {User} user
  */
-function logSubmitError(operation, text, commodities, geolocationVisible, user) {
-  console.error(`TRACES ${operation} error:`, text);
+function logSubmitError(operation, response, commodities, geolocationVisible, user) {
+  console.error(`TRACES ${operation} error:`, describeErrorResponse(response));
   // The submitted data, to find out which values TRACES rejects. Not the XML body, which carries
   // the credentials in its header; geometries are summarized, they can be large.
   console.error(
     `TRACES ${operation} error data:`,
     JSON.stringify({
+      internalReferenceNumber: getInternalReferenceHash(user.id),
+      operatorName: user.name,
+      identifierType: user.identifierType,
+      identifierValue: user.identifierValue,
       operatorAddress: user.address,
       commodities: commodities.map(({ geojson, ...commodity }) => ({
         ...commodity,
@@ -540,7 +568,7 @@ export async function submitSD(commodities, geolocationVisible, user) {
     throw new Error('User is required for SD submission');
   }
   const statementXML = getStatementXML(commodities, geolocationVisible, user);
-  const { status, text, xml } = await tracesRequest(
+  const response = await tracesRequest(
     `${sdNS}/submitSd`,
     () =>
       getEnvelope(`<sd:SubmitSdRequest>
@@ -549,8 +577,9 @@ export async function submitSD(commodities, geolocationVisible, user) {
         </sd:SubmitSdRequest>`),
     { submit: true },
   );
+  const { status, xml } = response;
   if (status >= 400 || !xml) {
-    logSubmitError('submit', text, commodities, geolocationVisible, user);
+    logSubmitError('submit', response, commodities, geolocationVisible, user);
     return {
       sdId: undefined,
       error: (xml && getFaultMessage(xml)) || UNEXPECTED_MESSAGE,
@@ -559,7 +588,7 @@ export async function submitSD(commodities, geolocationVisible, user) {
 
   const sdId = xml.getElementsByTagNameNS(sdNS, 'sdIdentifier').item(0)?.textContent || undefined;
   if (!sdId) {
-    console.error('TRACES submit response without sdIdentifier:', text);
+    console.error('TRACES submit response without sdIdentifier:', response.text);
     return { sdId: undefined, error: SUBMIT_UNEXPECTED_MESSAGE };
   }
   return { sdId, error: undefined };
@@ -588,7 +617,7 @@ function getModificationResult(xml) {
  */
 export async function updateSD(sdId, commodities, geolocationVisible, user) {
   const statementXML = getStatementXML(commodities, geolocationVisible, user);
-  const { status, text, xml } = await tracesRequest(
+  const response = await tracesRequest(
     `${sdNS}/updateSd`,
     () =>
       getEnvelope(`<sd:UpdateSdRequest>
@@ -597,8 +626,9 @@ export async function updateSD(sdId, commodities, geolocationVisible, user) {
         </sd:UpdateSdRequest>`),
     { submit: true, uncertainMessage: UPDATE_UNCERTAIN_MESSAGE },
   );
+  const { status, xml } = response;
   if (status >= 400 || !xml) {
-    logSubmitError('update', text, commodities, geolocationVisible, user);
+    logSubmitError('update', response, commodities, geolocationVisible, user);
     return { error: (xml && getFaultMessage(xml)) || UNEXPECTED_MESSAGE };
   }
   return getModificationResult(xml);
