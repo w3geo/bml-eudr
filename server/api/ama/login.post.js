@@ -62,12 +62,6 @@ export default defineEventHandler(async (event) => {
     const { partnerseitenDaten: user } = JSON.parse(responseBody);
     // Some eAMA accounts have no GLN. Use the LFBIS number as identifier instead, like for SMS login
     const gln = user.GLN ? String(user.GLN).trim() : '';
-    if (!gln) {
-      console.warn('No GLN from eAMA, using LFBIS number as ONI', {
-        responseBody,
-        decoded: user,
-      });
-    }
 
     // eAMA only provides the address as a single string
     const address = toPostalAddress(user.bewadr);
