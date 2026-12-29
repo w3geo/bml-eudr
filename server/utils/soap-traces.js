@@ -99,6 +99,8 @@ const WITHDRAW_UNCERTAIN_MESSAGE =
   'Das EU-Informationssystem TRACES hat nicht rechtzeitig geantwortet. Möglicherweise wurde die Erklärung trotzdem zurückgezogen. Bitte prüfen Sie unter "Mein Konto" — "Meine Identifikationsnummern", ob sie dort noch aufscheint, bevor Sie es erneut versuchen.';
 const SUBMIT_UNEXPECTED_MESSAGE =
   'Das EU-Informationssystem TRACES hat eine unerwartete Antwort geliefert. Möglicherweise wurde die Erklärung trotzdem erstellt. Bitte prüfen Sie unter "Mein Konto" — "Meine Identifikationsnummern", ob sie dort aufscheint, bevor Sie es erneut versuchen.';
+const BLOCKED_MESSAGE =
+  'Aufgrund eines technischen Fehlers im EU-Informationssystem TRACES konnte Ihre Erklärung nicht übermittelt werden. Der Fehler liegt nicht an Ihren Angaben, und ein erneuter Versuch hilft derzeit voraussichtlich nicht. Bitte wenden Sie sich an service.entwaldung@bmluk.gv.at.';
 export const UNEXPECTED_MESSAGE =
   'Das EU-Informationssystem TRACES hat eine unerwartete Antwort geliefert. Bitte versuchen Sie es später erneut.';
 
@@ -530,6 +532,18 @@ function describeErrorResponse({ status, headers, text, isSoap }) {
 }
 
 /**
+ * @param {TracesResponse} response
+ * @returns {string}
+ */
+function getSubmitErrorMessage({ status, xml, isSoap }) {
+  // The firewall in front of TRACES rejects some values, e.g. names ending in "lock"
+  if (status === 403 && !isSoap) {
+    return BLOCKED_MESSAGE;
+  }
+  return (xml && getFaultMessage(xml)) || UNEXPECTED_MESSAGE;
+}
+
+/**
  * @param {string} operation
  * @param {TracesResponse} response
  * @param {Array<PlainCommodityDataWithKey>} commodities
@@ -582,7 +596,7 @@ export async function submitSD(commodities, geolocationVisible, user) {
     logSubmitError('submit', response, commodities, geolocationVisible, user);
     return {
       sdId: undefined,
-      error: (xml && getFaultMessage(xml)) || UNEXPECTED_MESSAGE,
+      error: getSubmitErrorMessage(response),
     };
   }
 
@@ -629,7 +643,7 @@ export async function updateSD(sdId, commodities, geolocationVisible, user) {
   const { status, xml } = response;
   if (status >= 400 || !xml) {
     logSubmitError('update', response, commodities, geolocationVisible, user);
-    return { error: (xml && getFaultMessage(xml)) || UNEXPECTED_MESSAGE };
+    return { error: getSubmitErrorMessage(response) };
   }
   return getModificationResult(xml);
 }
