@@ -16,7 +16,7 @@ const summary = computed(() => getCommoditySummary(props.item));
 <template>
   <v-card
     :color="summary ? 'green-darken-4' : ''"
-    class="d-flex flex-column align-center justify-center"
+    class="d-flex flex-column align-center justify-center h-100"
     min-height="180"
     @click="emit('openEditor', props.item.key)"
   >
