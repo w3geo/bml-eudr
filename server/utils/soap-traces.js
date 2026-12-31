@@ -100,7 +100,7 @@ const WITHDRAW_UNCERTAIN_MESSAGE =
 const SUBMIT_UNEXPECTED_MESSAGE =
   'Das EU-Informationssystem TRACES hat eine unerwartete Antwort geliefert. Möglicherweise wurde die Erklärung trotzdem erstellt. Bitte prüfen Sie unter "Mein Konto" — "Meine Identifikationsnummern", ob sie dort aufscheint, bevor Sie es erneut versuchen.';
 const BLOCKED_MESSAGE =
-  'Aufgrund eines technischen Fehlers im EU-Informationssystem TRACES konnte Ihre Erklärung nicht übermittelt werden. Der Fehler liegt nicht an Ihren Angaben, und ein erneuter Versuch hilft derzeit voraussichtlich nicht. Bitte wenden Sie sich an service.entwaldung@bmluk.gv.at.';
+  'Aufgrund eines technischen Fehlers im EU-Informationssystem TRACES konnte Ihre Erklärung nicht übermittelt werden. Der Fehler liegt nicht an Ihren Angaben. Bitte versuchen Sie es noch einmal. Wenn der Fehler weiterhin auftritt, wenden Sie sich an service.entwaldung@bmluk.gv.at.';
 export const UNEXPECTED_MESSAGE =
   'Das EU-Informationssystem TRACES hat eine unerwartete Antwort geliefert. Bitte versuchen Sie es später erneut.';
 
